@@ -138,6 +138,7 @@ users/{uid}
   displayName: string
   email: string
   createdAt: timestamp
+  updatedAt: timestamp    (set on register and on display-name change)
 
 users/{uid}/subjects/{subjectId}
   name: string            (1–40 chars)
