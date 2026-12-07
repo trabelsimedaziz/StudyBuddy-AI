@@ -128,8 +128,13 @@ Future<void> initDependencies() async {
 ## 7. Routing (go_router)
 
 - Routes are listed in `docs/product/features.md` (§ Screen map).
-- `redirect` reads the auth state: signed out → `/login`; signed in on `/login` or `/register` → `/subjects`.
-- `refreshListenable` is driven by the auth repository's auth-state stream.
+- `redirect` is the pure function `authRedirect(status, location)` in `core/router/app_router.dart`. It reads `AuthCubit`'s status:
+  - **unknown** (startup, before the first auth event) → `/splash`, so a signed-in user never sees `/login` on restart (F1 AC7).
+  - **signed out** → `/login` from any route except `/login`, `/register`, `/forgot-password`.
+  - **signed in** on `/splash`, `/login` or `/forgot-password` → `/subjects`.
+  - **signed in on `/register` stays put**: the account exists before its profile is written, so the page must stay to show a failed write. It navigates to `/subjects` itself on success.
+- `refreshListenable` is driven by `AuthCubit`'s stream, which follows the auth repository's auth-state stream.
+- `AuthCubit` is an app-wide singleton provided above `MaterialApp.router`. The auth-state stream does not re-emit on a display-name change, so Register and Profile pass the updated user to `AuthCubit.userUpdated`.
 
 ## 8. Data model (Firestore)
 

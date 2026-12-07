@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import 'app.dart';
 import 'core/di/injection.dart';
+import 'core/router/app_router.dart';
+import 'features/auth/presentation/cubit/auth_cubit.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -20,5 +22,8 @@ Future<void> main() async {
   );
 
   await initDependencies();
-  runApp(const StudyBuddyApp());
+  final authCubit = sl<AuthCubit>();
+  runApp(
+    StudyBuddyApp(authCubit: authCubit, router: buildAppRouter(authCubit)),
+  );
 }

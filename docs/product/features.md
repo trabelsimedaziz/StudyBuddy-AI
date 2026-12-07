@@ -40,6 +40,7 @@ Each feature has a full spec in `docs/specs/`. If this file and a spec disagree,
 
 | Screen | Route | Feature |
 |---|---|---|
+| Splash (waits for the first auth event) | `/splash` | F1 |
 | Login | `/login` | F1 |
 | Register | `/register` | F1 |
 | Forgot password | `/forgot-password` | F1 |
@@ -49,7 +50,7 @@ Each feature has a full spec in `docs/specs/`. If this file and a spec disagree,
 | Study hub (summary · quiz · flashcards) | `/subjects/:subjectId/notes/:noteId/study` | F3 |
 | Profile | `/profile` | F1 |
 
-Router rule: a signed-out user is redirected to `/login`; a signed-in user who opens `/login` or `/register` is redirected to `/subjects`.
+Router rule: until the auth state is known the app shows `/splash`; a signed-out user is redirected to `/login`; a signed-in user who opens `/login` or `/forgot-password` is redirected to `/subjects`. `/register` sends the user to `/subjects` itself once the profile is written. Details: `docs/architecture.md` § 7.
 
 ## Build order
 
