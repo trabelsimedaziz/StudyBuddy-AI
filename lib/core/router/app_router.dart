@@ -10,6 +10,10 @@ import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/profile_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
+import '../../features/notes/presentation/pages/note_editor_page.dart';
+import '../../features/notes/presentation/pages/subject_notes_page.dart';
+import '../../features/subjects/domain/entities/subject.dart';
+import '../../features/subjects/presentation/pages/subjects_page.dart';
 import 'app_routes.dart';
 
 /// Where to send the user for [status] at [location], or null to stay.
@@ -63,7 +67,42 @@ GoRouter buildAppRouter(AuthCubit authCubit) => GoRouter(
     ),
     GoRoute(
       path: AppRoutes.subjects,
-      builder: (context, state) => const _SubjectsPlaceholderPage(),
+      builder: (context, state) => const SubjectsPage(),
+      routes: [
+        GoRoute(
+          path: AppRoutes.subjectNotesPattern,
+          builder: (context, state) {
+            final extra = state.extra;
+            return SubjectNotesPage(
+              subjectId: state.pathParameters[AppRoutes.subjectIdParam]!,
+              // Passed by the subjects list; null after a hot restart.
+              subjectName: extra is Subject ? extra.name : null,
+            );
+          },
+          routes: [
+            // Before notes/:noteId so that "new" is not read as an id.
+            GoRoute(
+              path: AppRoutes.newNotePattern,
+              builder: (context, state) => NoteEditorPage(
+                subjectId: state.pathParameters[AppRoutes.subjectIdParam]!,
+              ),
+            ),
+            GoRoute(
+              path: AppRoutes.notePattern,
+              builder: (context, state) => NoteEditorPage(
+                subjectId: state.pathParameters[AppRoutes.subjectIdParam]!,
+                noteId: state.pathParameters[AppRoutes.noteIdParam],
+              ),
+              routes: [
+                GoRoute(
+                  path: AppRoutes.studyPattern,
+                  builder: (context, state) => const _StudyPlaceholderPage(),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
     ),
     GoRoute(
       path: AppRoutes.profile,
@@ -87,24 +126,15 @@ class _StreamListenable extends ChangeNotifier {
   }
 }
 
-/// TODO(F2): replace with the subjects list (docs/specs/subjects-notes.md).
-class _SubjectsPlaceholderPage extends StatelessWidget {
-  const _SubjectsPlaceholderPage();
+/// TODO(F3): replace with the study hub (docs/specs/ai-study-tools.md).
+class _StudyPlaceholderPage extends StatelessWidget {
+  const _StudyPlaceholderPage();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Subjects'),
-        actions: [
-          IconButton(
-            tooltip: 'Profile',
-            icon: const Icon(Icons.person),
-            onPressed: () => context.push(AppRoutes.profile),
-          ),
-        ],
-      ),
-      body: const Center(child: Text('Subjects')),
+      appBar: AppBar(title: const Text('Study')),
+      body: const Center(child: Text('Study tools arrive with F3')),
     );
   }
 }

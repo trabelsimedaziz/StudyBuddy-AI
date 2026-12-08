@@ -19,8 +19,19 @@ import 'package:studybuddy/features/auth/presentation/cubit/profile_state.dart';
 import 'package:studybuddy/features/auth/presentation/pages/login_page.dart';
 import 'package:studybuddy/features/auth/presentation/pages/profile_page.dart';
 import 'package:studybuddy/features/auth/presentation/pages/splash_page.dart';
+import 'package:studybuddy/features/notes/presentation/cubit/note_editor_cubit.dart';
+import 'package:studybuddy/features/notes/presentation/cubit/note_editor_state.dart';
+import 'package:studybuddy/features/notes/presentation/cubit/notes_cubit.dart';
+import 'package:studybuddy/features/notes/presentation/cubit/notes_state.dart';
+import 'package:studybuddy/features/notes/presentation/pages/note_editor_page.dart';
+import 'package:studybuddy/features/notes/presentation/pages/subject_notes_page.dart';
+import 'package:studybuddy/features/subjects/domain/entities/subject.dart';
+import 'package:studybuddy/features/subjects/presentation/cubit/subjects_cubit.dart';
+import 'package:studybuddy/features/subjects/presentation/cubit/subjects_state.dart';
+import 'package:studybuddy/features/subjects/presentation/pages/subjects_page.dart';
 
 import '../../features/auth/presentation/auth_test_helpers.dart';
+import '../../helpers/f2_mocks.dart';
 
 void main() {
   group('authRedirect', () {
@@ -44,6 +55,12 @@ void main() {
       (AuthStatus.authenticated, AppRoutes.profile, null),
       // Register navigates itself once the profile is written (AC1).
       (AuthStatus.authenticated, AppRoutes.register, null),
+      // F2 routes are protected too.
+      (AuthStatus.unauthenticated, '/subjects/s1', AppRoutes.login),
+      (AuthStatus.unauthenticated, '/subjects/s1/notes/n1', AppRoutes.login),
+      (AuthStatus.authenticated, '/subjects/s1', null),
+      (AuthStatus.authenticated, '/subjects/s1/notes/new', null),
+      (AuthStatus.authenticated, '/subjects/s1/notes/n1/study', null),
     ];
 
     for (final (status, location, expected) in cases) {
@@ -51,6 +68,13 @@ void main() {
         expect(authRedirect(status: status, location: location), expected);
       });
     }
+  });
+
+  test('AppRoutes builds the F2 paths', () {
+    expect(AppRoutes.subjectNotes('s1'), '/subjects/s1');
+    expect(AppRoutes.newNote('s1'), '/subjects/s1/notes/new');
+    expect(AppRoutes.note('s1', 'n1'), '/subjects/s1/notes/n1');
+    expect(AppRoutes.study('s1', 'n1'), '/subjects/s1/notes/n1/study');
   });
 
   group('buildAppRouter', () {
@@ -61,6 +85,8 @@ void main() {
     late MockAuthCubit authCubit;
     late StreamController<AuthState> states;
     late GoRouter router;
+    late MockNotesCubit notesCubit;
+    late MockNoteEditorCubit editorCubit;
 
     setUp(() {
       authCubit = MockAuthCubit();
@@ -70,9 +96,29 @@ void main() {
       when(() => loginCubit.state).thenReturn(const LoginState());
       final profileCubit = MockProfileCubit();
       when(() => profileCubit.state).thenReturn(const ProfileState());
+      final subjectsCubit = MockSubjectsCubit();
+      when(() => subjectsCubit.state)
+          .thenReturn(const SubjectsState(status: SubjectsStatus.success));
+      when(() => subjectsCubit.load()).thenAnswer((_) async {});
+      notesCubit = MockNotesCubit();
+      when(() => notesCubit.state)
+          .thenReturn(const NotesState(status: NotesStatus.success));
+      when(() => notesCubit.load(any(), subjectName: any(named: 'subjectName')))
+          .thenAnswer((_) async {});
+      editorCubit = MockNoteEditorCubit();
+      when(() => editorCubit.state).thenReturn(const NoteEditorState());
+      when(
+        () => editorCubit.open(
+          subjectId: any(named: 'subjectId'),
+          noteId: any(named: 'noteId'),
+        ),
+      ).thenAnswer((_) async {});
       sl
         ..registerFactory<LoginCubit>(() => loginCubit)
-        ..registerFactory<ProfileCubit>(() => profileCubit);
+        ..registerFactory<ProfileCubit>(() => profileCubit)
+        ..registerFactory<SubjectsCubit>(() => subjectsCubit)
+        ..registerFactory<NotesCubit>(() => notesCubit)
+        ..registerFactory<NoteEditorCubit>(() => editorCubit);
     });
 
     tearDown(() async {
@@ -106,7 +152,7 @@ void main() {
 
       await emit(tester, signedIn);
 
-      expect(find.text('Subjects'), findsWidgets);
+      expect(find.byType(SubjectsPage), findsOneWidget);
       expect(find.byType(LoginPage), findsNothing);
       expect(
         router.routerDelegate.currentConfiguration.uri.path,
@@ -135,6 +181,55 @@ void main() {
 
       expect(find.byType(LoginPage), findsOneWidget);
       expect(router.canPop(), isFalse);
+    });
+
+    testWidgets('/subjects/:subjectId opens the notes page with the name '
+        'passed as extra', (tester) async {
+      await pumpApp(tester, signedIn);
+
+      unawaited(
+        router.push(
+          AppRoutes.subjectNotes('s1'),
+          extra: const Subject(id: 's1', name: 'Networks', colorValue: 1),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final page = tester.widget<SubjectNotesPage>(
+        find.byType(SubjectNotesPage),
+      );
+      expect(page.subjectId, 's1');
+      expect(page.subjectName, 'Networks');
+      verify(() => notesCubit.load('s1', subjectName: 'Networks')).called(1);
+    });
+
+    testWidgets('notes/new opens an empty editor, not a note called "new"', (
+      tester,
+    ) async {
+      await pumpApp(tester, signedIn);
+
+      unawaited(router.push(AppRoutes.newNote('s1')));
+      await tester.pumpAndSettle();
+
+      final page = tester.widget<NoteEditorPage>(find.byType(NoteEditorPage));
+      expect(page.subjectId, 's1');
+      expect(page.noteId, isNull);
+    });
+
+    testWidgets('notes/:noteId opens that note, and study opens the F3 '
+        'placeholder', (tester) async {
+      await pumpApp(tester, signedIn);
+
+      unawaited(router.push(AppRoutes.note('s1', 'n1')));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<NoteEditorPage>(find.byType(NoteEditorPage)).noteId,
+        'n1',
+      );
+
+      unawaited(router.push(AppRoutes.study('s1', 'n1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Study tools arrive with F3'), findsOneWidget);
     });
   });
 }

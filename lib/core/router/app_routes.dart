@@ -10,4 +10,28 @@ abstract final class AppRoutes {
 
   /// Reachable while signed out.
   static const Set<String> public = {login, register, forgotPassword};
+
+  // Child route patterns of /subjects, relative to their parent route.
+  static const String subjectNotesPattern = ':subjectId';
+  static const String newNotePattern = 'notes/new';
+  static const String notePattern = 'notes/:noteId';
+  static const String studyPattern = 'study';
+
+  static const String subjectIdParam = 'subjectId';
+  static const String noteIdParam = 'noteId';
+
+  /// `/subjects/:subjectId`
+  static String subjectNotes(String subjectId) => '$subjects/$subjectId';
+
+  /// `/subjects/:subjectId/notes/new`
+  static String newNote(String subjectId) =>
+      '${subjectNotes(subjectId)}/notes/new';
+
+  /// `/subjects/:subjectId/notes/:noteId`
+  static String note(String subjectId, String noteId) =>
+      '${subjectNotes(subjectId)}/notes/$noteId';
+
+  /// `/subjects/:subjectId/notes/:noteId/study` (F3)
+  static String study(String subjectId, String noteId) =>
+      '${note(subjectId, noteId)}/study';
 }
