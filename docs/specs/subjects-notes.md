@@ -20,23 +20,23 @@ Students keep notes organized by subject in one place, so revising starts from t
 ## 3. Acceptance criteria
 
 **Subjects (`/subjects`)**
-- [ ] **AC1** — Given I have no subjects, I see an empty state with a *Create your first subject* button.
-- [ ] **AC2** — When I create a subject with a name (1–40 chars, trimmed) and a color from a fixed palette of 8, it appears in the list immediately (live stream).
-- [ ] **AC3** — Subjects are sorted by `createdAt` ascending, each tile shows its color and name.
-- [ ] **AC4** — (Should) I can rename a subject from its tile menu.
-- [ ] **AC5** — (Should) Deleting a subject asks "Delete <name> and its N notes?" and, when confirmed, removes the subject and all its notes.
+- [x] **AC1** — Given I have no subjects, I see an empty state with a *Create your first subject* button.
+- [x] **AC2** — When I create a subject with a name (1–40 chars, trimmed) and a color from a fixed palette of 8, it appears in the list immediately (live stream).
+- [x] **AC3** — Subjects are sorted by `createdAt` ascending, each tile shows its color and name.
+- [x] **AC4** — (Should) I can rename a subject from its tile menu.
+- [x] **AC5** — (Should) Deleting a subject asks "Delete <name> and its N notes?" and, when confirmed, removes the subject and all its notes.
 
 **Notes (`/subjects/:subjectId`)**
-- [ ] **AC6** — I see the subject's notes sorted by `updatedAt` descending; each tile shows title, the first 2 lines of content and the last-edited date.
-- [ ] **AC7** — Given no notes, I see an empty state with a *New note* button.
-- [ ] **AC8** — A floating action button opens the note editor.
+- [x] **AC6** — I see the subject's notes sorted by `updatedAt` descending; each tile shows title, the first 2 lines of content and the last-edited date.
+- [x] **AC7** — Given no notes, I see an empty state with a *New note* button.
+- [x] **AC8** — A floating action button opens the note editor.
 
 **Note editor (`/subjects/:subjectId/notes/new` and `/:noteId`)**
-- [ ] **AC9** — Title is required (1–80 chars); content up to 20 000 chars with a live counter.
-- [ ] **AC10** — *Save* creates or updates the note (sets `updatedAt`) and returns to the list.
-- [ ] **AC11** — Leaving with unsaved changes asks "Discard changes?".
-- [ ] **AC12** — From an existing note, a *Study* button opens `/subjects/:subjectId/notes/:noteId/study` (F3).
-- [ ] **AC13** — Deleting a note asks for confirmation and returns to the list.
+- [x] **AC9** — Title is required (1–80 chars); content up to 20 000 chars with a live counter.
+- [x] **AC10** — *Save* creates or updates the note (sets `updatedAt`) and returns to the list.
+- [x] **AC11** — Leaving with unsaved changes asks "Discard changes?".
+- [x] **AC12** — From an existing note, a *Study* button opens `/subjects/:subjectId/notes/:noteId/study` (F3).
+- [x] **AC13** — Deleting a note asks for confirmation and returns to the list.
 
 ## 4. UI
 
