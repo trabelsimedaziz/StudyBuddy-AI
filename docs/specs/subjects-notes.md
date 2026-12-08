@@ -53,7 +53,7 @@ Students keep notes organized by subject in one place, so revising starts from t
 
 ## 6. Architecture slice
 
-- domain: entities above; `SubjectsRepository` (`watchSubjects`, `createSubject`, `renameSubject`, `deleteSubject`); `NotesRepository` (`watchNotes`, `getNote`, `createNote`, `updateNote`, `deleteNote`); one use case per method
+- domain: entities above; `SubjectsRepository` (`watchSubjects`, `createSubject`, `renameSubject`, `deleteSubject`, `countNotes` for the AC5 confirmation); `NotesRepository` (`watchNotes`, `getNote`, `createNote`, `updateNote`, `deleteNote`); one use case per method
 - data: `SubjectModel`, `NoteModel`, `SubjectsRepositoryImpl`, `NotesRepositoryImpl` (both read the current uid from `FirebaseAuth`)
 - presentation: `SubjectsCubit`, `NotesCubit`, `NoteEditorCubit` + pages
 - core: routes, DI
