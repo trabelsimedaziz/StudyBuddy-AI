@@ -17,17 +17,22 @@ import '../widgets/note_tile.dart';
 
 enum _SubjectMenuAction { rename, delete }
 
-/// `/subjects/:subjectId`. [subjectName] comes from the subjects list via
-/// navigation; without it (e.g. after a hot restart) the title is "Notes".
+/// `/subjects/:subjectId`. [subjectName] and [subjectColor] come from the
+/// subjects list via navigation; without them (e.g. after a hot restart)
+/// the title is "Notes" with no color dot.
 class SubjectNotesPage extends StatelessWidget {
   const SubjectNotesPage({
     super.key,
     required this.subjectId,
     this.subjectName,
+    this.subjectColor,
   });
 
   final String subjectId;
   final String? subjectName;
+
+  /// ARGB from `subject_palette.dart`.
+  final int? subjectColor;
 
   @override
   Widget build(BuildContext context) {
@@ -40,15 +45,19 @@ class SubjectNotesPage extends StatelessWidget {
         // Only for the Rename/Delete menu: its list is never loaded here.
         BlocProvider(create: (_) => sl<SubjectsCubit>()),
       ],
-      child: _SubjectNotesView(subjectId: subjectId),
+      child: _SubjectNotesView(
+        subjectId: subjectId,
+        subjectColor: subjectColor,
+      ),
     );
   }
 }
 
 class _SubjectNotesView extends StatelessWidget {
-  const _SubjectNotesView({required this.subjectId});
+  const _SubjectNotesView({required this.subjectId, this.subjectColor});
 
   final String subjectId;
+  final int? subjectColor;
 
   void _newNote(BuildContext context) =>
       context.push(AppRoutes.newNote(subjectId));
@@ -85,7 +94,21 @@ class _SubjectNotesView extends StatelessWidget {
         appBar: AppBar(
           title: BlocSelector<NotesCubit, NotesState, String?>(
             selector: (state) => state.subjectName,
-            builder: (context, name) => Text(name ?? 'Notes'),
+            builder: (context, name) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (subjectColor != null) ...[
+                  CircleAvatar(
+                    radius: 6,
+                    backgroundColor: Color(subjectColor!),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Flexible(
+                  child: Text(name ?? 'Notes', overflow: TextOverflow.ellipsis),
+                ),
+              ],
+            ),
           ),
           actions: [
             PopupMenuButton<_SubjectMenuAction>(
@@ -116,6 +139,7 @@ class _SubjectNotesView extends StatelessWidget {
             NotesStatus.success when state.notes.isEmpty => EmptyState(
               icon: Icons.note_alt_outlined,
               message: 'No notes yet',
+              description: 'Write your first note for this subject.',
               actionLabel: 'New note',
               onAction: () => _newNote(context),
             ),
@@ -145,9 +169,9 @@ class _NotesList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 88),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
       itemCount: notes.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final note = notes[index];
         return NoteTile(

@@ -77,6 +77,7 @@ GoRouter buildAppRouter(AuthCubit authCubit) => GoRouter(
               subjectId: state.pathParameters[AppRoutes.subjectIdParam]!,
               // Passed by the subjects list; null after a hot restart.
               subjectName: extra is Subject ? extra.name : null,
+              subjectColor: extra is Subject ? extra.colorValue : null,
             );
           },
           routes: [

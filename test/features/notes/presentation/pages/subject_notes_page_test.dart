@@ -46,6 +46,7 @@ void main() {
     WidgetTester tester,
     NotesState state, {
     String? subjectName = 'Networks',
+    int? subjectColor,
     bool settle = true,
   }) async {
     when(() => notesCubit.state).thenReturn(state);
@@ -62,6 +63,7 @@ void main() {
               builder: (_, state) => SubjectNotesPage(
                 subjectId: state.pathParameters['subjectId']!,
                 subjectName: subjectName,
+                subjectColor: subjectColor,
               ),
               routes: [
                 GoRoute(
@@ -104,6 +106,46 @@ void main() {
     await pumpPage(tester, listed(name: null), subjectName: null);
 
     expect(find.widgetWithText(AppBar, 'Notes'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(CircleAvatar),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('shows the subject color dot in the app bar', (tester) async {
+    await pumpPage(tester, listed(), subjectColor: 0xFF009688);
+
+    final dot = tester.widget<CircleAvatar>(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(CircleAvatar),
+      ),
+    );
+    expect(dot.backgroundColor, const Color(0xFF009688));
+  });
+
+  testWidgets('shows a Summary chip only on summarized notes', (tester) async {
+    final summarized = Note(
+      id: 'n2',
+      subjectId: 's1',
+      title: 'UDP',
+      content: 'Fast',
+      summary: '- Connectionless',
+      updatedAt: DateTime(2026, 12, 6),
+    );
+    await pumpPage(
+      tester,
+      NotesState(
+        status: NotesStatus.success,
+        subjectName: 'Networks',
+        notes: [tcp, summarized],
+      ),
+    );
+
+    expect(find.widgetWithText(Chip, 'Summary'), findsOneWidget);
   });
 
   testWidgets('shows a progress indicator while loading', (tester) async {
