@@ -7,6 +7,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_retry.dart';
 import '../../../../core/widgets/show_message.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../domain/entities/subject.dart';
 import '../cubit/subjects_cubit.dart';
 import '../cubit/subjects_state.dart';
@@ -45,14 +46,8 @@ class _SubjectsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Subjects'),
-        actions: [
-          IconButton(
-            tooltip: 'Profile',
-            icon: const Icon(Icons.person),
-            onPressed: () => context.push(AppRoutes.profile),
-          ),
-        ],
+        title: const Text('My subjects'),
+        actions: const [_ProfileButton(), SizedBox(width: 8)],
       ),
       body: BlocConsumer<SubjectsCubit, SubjectsState>(
         listenWhen: (previous, current) =>
@@ -68,8 +63,9 @@ class _SubjectsView extends StatelessWidget {
             onRetry: () => context.read<SubjectsCubit>().load(),
           ),
           SubjectsStatus.success when state.subjects.isEmpty => EmptyState(
-            icon: Icons.menu_book_outlined,
+            icon: Icons.auto_stories_outlined,
             message: 'No subjects yet',
+            description: 'Create a subject to start organizing your notes.',
             actionLabel: 'Create your first subject',
             onAction: () => _create(context),
           ),
@@ -95,6 +91,31 @@ class _SubjectsView extends StatelessWidget {
   }
 }
 
+/// The signed-in user's initial; opens `/profile`.
+class _ProfileButton extends StatelessWidget {
+  const _ProfileButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final name = context.select<AuthCubit, String>(
+      (cubit) => cubit.state.user?.displayName.trim() ?? '',
+    );
+    final colors = Theme.of(context).colorScheme;
+    return IconButton(
+      tooltip: 'Profile',
+      onPressed: () => context.push(AppRoutes.profile),
+      icon: CircleAvatar(
+        radius: 16,
+        backgroundColor: colors.primaryContainer,
+        foregroundColor: colors.onPrimaryContainer,
+        child: name.isEmpty
+            ? const Icon(Icons.person, size: 20)
+            : Text(name[0].toUpperCase()),
+      ),
+    );
+  }
+}
+
 class _SubjectsList extends StatelessWidget {
   const _SubjectsList({required this.subjects});
 
@@ -102,9 +123,10 @@ class _SubjectsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 88),
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
       itemCount: subjects.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final subject = subjects[index];
         return SubjectTile(

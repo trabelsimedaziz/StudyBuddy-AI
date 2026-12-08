@@ -3,18 +3,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:studybuddy/core/di/injection.dart';
+import 'package:studybuddy/features/auth/domain/entities/app_user.dart';
+import 'package:studybuddy/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:studybuddy/features/auth/presentation/cubit/auth_state.dart';
 import 'package:studybuddy/features/subjects/domain/entities/subject.dart';
 import 'package:studybuddy/features/subjects/domain/entities/subject_palette.dart';
 import 'package:studybuddy/features/subjects/presentation/cubit/subjects_cubit.dart';
 import 'package:studybuddy/features/subjects/presentation/cubit/subjects_state.dart';
 import 'package:studybuddy/features/subjects/presentation/pages/subjects_page.dart';
 
+import '../../../auth/presentation/auth_test_helpers.dart';
 import '../../../../helpers/f2_mocks.dart';
 import '../../../../helpers/router_harness.dart';
 
 void main() {
   late MockSubjectsCubit cubit;
+  late MockAuthCubit authCubit;
 
   const networks = Subject(id: 's1', name: 'Networks', colorValue: 0xFF009688);
   const algebra = Subject(id: 's2', name: 'Algebra', colorValue: 0xFF3F51B5);
@@ -25,6 +31,13 @@ void main() {
   const empty = SubjectsState(status: SubjectsStatus.success);
 
   setUp(() {
+    authCubit = MockAuthCubit();
+    when(() => authCubit.state).thenReturn(
+      const AuthState(
+        status: AuthStatus.authenticated,
+        user: AppUser(id: 'u1', email: 'a@b.co', displayName: 'Aziz'),
+      ),
+    );
     cubit = MockSubjectsCubit();
     when(() => cubit.load()).thenAnswer((_) async {});
     when(
@@ -55,6 +68,8 @@ void main() {
       tester,
       initialLocation: '/subjects',
       settle: settle,
+      wrap: (app) =>
+          BlocProvider<AuthCubit>.value(value: authCubit, child: app),
       routes: [
         GoRoute(
           path: '/subjects',
@@ -284,5 +299,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('profile'), findsOneWidget);
+  });
+
+  testWidgets('the profile button shows the user initial', (tester) async {
+    await pumpPage(tester, listed);
+
+    expect(
+      find.descendant(of: find.byTooltip('Profile'), matching: find.text('A')),
+      findsOneWidget,
+    );
   });
 }

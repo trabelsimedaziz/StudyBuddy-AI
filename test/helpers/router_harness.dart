@@ -7,13 +7,15 @@ Widget stubPage(String text) => Scaffold(body: Center(child: Text(text)));
 
 /// Pumps a real GoRouter over [routes] at [initialLocation], so path
 /// parameters, `extra`, `push` and `pop` behave as in the app. Pass
-/// `settle: false` when a spinner is on screen.
+/// `settle: false` when a spinner is on screen. [wrap] puts app-wide
+/// providers (e.g. `AuthCubit`) above the app, as `app.dart` does.
 Future<GoRouter> pumpRouter(
   WidgetTester tester, {
   required List<RouteBase> routes,
   required String initialLocation,
   Object? initialExtra,
   bool settle = true,
+  Widget Function(Widget app)? wrap,
 }) async {
   final router = GoRouter(
     initialLocation: initialLocation,
@@ -21,7 +23,8 @@ Future<GoRouter> pumpRouter(
     routes: routes,
   );
   addTearDown(router.dispose);
-  await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+  final app = MaterialApp.router(routerConfig: router);
+  await tester.pumpWidget(wrap == null ? app : wrap(app));
   await settleOrPump(tester, settle: settle);
   return router;
 }

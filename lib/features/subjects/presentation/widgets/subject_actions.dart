@@ -38,7 +38,9 @@ Future<bool> deleteSubjectFlow(
   final confirmed = await confirmDialog(
     context,
     question: deleteSubjectQuestion(name, count),
+    message: "This can't be undone.",
     confirmLabel: 'Delete',
+    destructive: true,
   );
   if (!confirmed) return false;
   return cubit.delete(subjectId);

@@ -68,6 +68,7 @@ class _SubjectFormSheetState extends State<_SubjectFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         24,
@@ -81,8 +82,8 @@ class _SubjectFormSheetState extends State<_SubjectFormSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 16),
+            Text(widget.title, style: textTheme.headlineSmall),
+            const SizedBox(height: 24),
             TextFormField(
               controller: _name,
               autofocus: true,
@@ -97,9 +98,11 @@ class _SubjectFormSheetState extends State<_SubjectFormSheet> {
             ),
             if (widget.chooseColor) ...[
               const SizedBox(height: 8),
+              Text('Color', style: textTheme.labelLarge),
+              const SizedBox(height: 12),
               Wrap(
-                spacing: 12,
-                runSpacing: 12,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final (index, color) in SubjectPalette.colors.indexed)
                     _ColorChoice(
@@ -112,7 +115,20 @@ class _SubjectFormSheetState extends State<_SubjectFormSheet> {
               ),
             ],
             const SizedBox(height: 24),
-            FilledButton(onPressed: _submit, child: Text(widget.submitLabel)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Cancel'),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: _submit,
+                  child: Text(widget.submitLabel),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -135,6 +151,13 @@ class _ColorChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final swatch = Color(color);
+    // Palette colors are fixed in both themes, so contrast with the swatch.
+    final checkColor =
+        ThemeData.estimateBrightnessForColor(swatch) == Brightness.dark
+        ? Colors.white
+        : Colors.black;
     return Semantics(
       label: label,
       selected: selected,
@@ -144,12 +167,20 @@ class _ColorChoice extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
-          child: CircleAvatar(
-            radius: 20,
-            backgroundColor: Color(color),
-            child: selected
-                ? const Icon(Icons.check, color: Colors.white)
-                : null,
+          child: Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                width: 2,
+                color: selected ? colors.onSurface : Colors.transparent,
+              ),
+            ),
+            child: CircleAvatar(
+              radius: 18,
+              backgroundColor: swatch,
+              child: selected ? Icon(Icons.check, color: checkColor) : null,
+            ),
           ),
         ),
       ),
