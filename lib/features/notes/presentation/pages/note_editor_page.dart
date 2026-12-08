@@ -81,7 +81,9 @@ class _NoteEditorViewState extends State<_NoteEditorView> {
     final confirmed = await confirmDialog(
       context,
       question: 'Delete this note?',
+      message: "This can't be undone.",
       confirmLabel: 'Delete',
+      destructive: true,
     );
     if (confirmed) await cubit.delete();
   }
@@ -92,8 +94,10 @@ class _NoteEditorViewState extends State<_NoteEditorView> {
       final discard = await confirmDialog(
         context,
         question: 'Discard changes?',
+        message: 'You have unsaved changes.',
         confirmLabel: 'Discard',
         cancelLabel: 'Keep editing',
+        destructive: true,
       );
       if (!discard) return;
     }
@@ -131,6 +135,15 @@ class _NoteEditorViewState extends State<_NoteEditorView> {
         final busy =
             state.status == NoteEditorStatus.saving ||
             state.status == NoteEditorStatus.deleting;
+        final showForm = switch (state.status) {
+          NoteEditorStatus.loading ||
+          NoteEditorStatus.notFound ||
+          NoteEditorStatus.loadFailure => false,
+          _ => true,
+        };
+        // AC12: open the study tools (F3).
+        void openStudy() =>
+            context.push(AppRoutes.study(widget.subjectId, note!.id));
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (didPop, _) {
@@ -141,15 +154,10 @@ class _NoteEditorViewState extends State<_NoteEditorView> {
               title: Text(note == null ? 'New note' : 'Edit note'),
               actions: [
                 if (note != null) ...[
-                  // AC12: open the study tools (F3).
                   IconButton(
                     tooltip: 'Study',
                     icon: const Icon(Icons.school_outlined),
-                    onPressed: busy
-                        ? null
-                        : () => context.push(
-                            AppRoutes.study(widget.subjectId, note.id),
-                          ),
+                    onPressed: busy ? null : openStudy,
                   ),
                   IconButton(
                     tooltip: 'Delete note',
@@ -157,8 +165,31 @@ class _NoteEditorViewState extends State<_NoteEditorView> {
                     onPressed: busy ? null : _delete,
                   ),
                 ],
+                if (showForm)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: LoadingButton(
+                      label: 'Save',
+                      loading: busy,
+                      onPressed: _save,
+                    ),
+                  ),
               ],
             ),
+            floatingActionButton: note != null && showForm && !busy
+                ? FloatingActionButton.extended(
+                    heroTag: null,
+                    onPressed: openStudy,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .tertiaryContainer,
+                    foregroundColor: Theme.of(context)
+                        .colorScheme
+                        .onTertiaryContainer,
+                    icon: const Icon(Icons.auto_awesome),
+                    label: const Text('Study with AI'),
+                  )
+                : null,
             body: switch (state.status) {
               NoteEditorStatus.loading || NoteEditorStatus.notFound =>
                 const Center(child: CircularProgressIndicator()),
@@ -171,7 +202,6 @@ class _NoteEditorViewState extends State<_NoteEditorView> {
                 title: _title,
                 content: _content,
                 saving: busy,
-                onSave: _save,
               ),
             },
           ),
@@ -181,57 +211,61 @@ class _NoteEditorViewState extends State<_NoteEditorView> {
   }
 }
 
+/// Borderless "notebook" fields: a large title over the content.
 class _NoteForm extends StatelessWidget {
   const _NoteForm({
     required this.formKey,
     required this.title,
     required this.content,
     required this.saving,
-    required this.onSave,
   });
 
   final GlobalKey<FormState> formKey;
   final TextEditingController title;
   final TextEditingController content;
   final bool saving;
-  final VoidCallback onSave;
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Form(
       key: formKey,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        // Room for the "Study with AI" button.
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
         children: [
           TextFormField(
             controller: title,
+            enabled: !saving,
             maxLength: NoteValidators.titleMaxLength,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
+            style: textTheme.headlineSmall,
             decoration: const InputDecoration(
               labelText: 'Title',
-              border: OutlineInputBorder(),
+              border: InputBorder.none,
             ),
             validator: (value) => NoteValidators.validateTitle(value ?? ''),
           ),
-          const SizedBox(height: 8),
+          const Divider(height: 24),
           // AC9: the built-in counter shows "n/20000" as the user types.
           TextFormField(
             controller: content,
+            enabled: !saving,
             maxLength: NoteValidators.contentMaxLength,
-            minLines: 8,
+            minLines: 12,
             maxLines: null,
             keyboardType: TextInputType.multiline,
             textCapitalization: TextCapitalization.sentences,
+            style: textTheme.bodyLarge,
             decoration: const InputDecoration(
               labelText: 'Content',
+              hintText: 'Start writing your note…',
               alignLabelWithHint: true,
-              border: OutlineInputBorder(),
+              border: InputBorder.none,
             ),
             validator: (value) => NoteValidators.validateContent(value ?? ''),
           ),
-          const SizedBox(height: 16),
-          LoadingButton(label: 'Save', loading: saving, onPressed: onSave),
         ],
       ),
     );

@@ -103,6 +103,7 @@ void main() {
       expect(find.text('New note'), findsOneWidget);
       expect(find.byTooltip('Study'), findsNothing);
       expect(find.byTooltip('Delete note'), findsNothing);
+      expect(find.text('Study with AI'), findsNothing);
     });
 
     testWidgets('requires a title and does not save without one (AC9)', (
@@ -259,6 +260,17 @@ void main() {
       await pumpExistingNote(tester);
 
       await tester.tap(find.byTooltip('Study'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('study'), findsOneWidget);
+    });
+
+    testWidgets('"Study with AI" also opens the study route (AC12)', (
+      tester,
+    ) async {
+      await pumpExistingNote(tester);
+
+      await tester.tap(find.text('Study with AI'));
       await tester.pumpAndSettle();
 
       expect(find.text('study'), findsOneWidget);
