@@ -20,26 +20,26 @@ Each student has a private account so their subjects and notes are theirs only, 
 ## 3. Acceptance criteria
 
 **Register (`/register`)**
-- [ ] **AC1** — Given valid name (2–40 chars), email and password (≥ 8 chars) and matching confirmation, when I tap *Create account*, then an account is created, `users/{uid}` is written with `displayName`, `email`, `createdAt`, and I land on `/subjects`.
-- [ ] **AC2** — Given an email already in use, when I submit, then I see "This email is already used" and stay on the page.
-- [ ] **AC3** — Given an invalid field, when I submit, then the field shows its error and no network call is made.
+- [x] **AC1** — Given valid name (2–40 chars), email and password (≥ 8 chars) and matching confirmation, when I tap *Create account*, then an account is created, `users/{uid}` is written with `displayName`, `email`, `createdAt`, and I land on `/subjects`.
+- [x] **AC2** — Given an email already in use, when I submit, then I see "This email is already used" and stay on the page.
+- [x] **AC3** — Given an invalid field, when I submit, then the field shows its error and no network call is made.
 
 **Sign in (`/login`)**
-- [ ] **AC4** — Given correct credentials, when I tap *Sign in*, then I land on `/subjects`.
-- [ ] **AC5** — Given wrong credentials, then I see "Wrong email or password" (never which one is wrong).
-- [ ] **AC6** — While signing in, the button shows a progress indicator and is disabled.
+- [x] **AC4** — Given correct credentials, when I tap *Sign in*, then I land on `/subjects`.
+- [x] **AC5** — Given wrong credentials, then I see "Wrong email or password" (never which one is wrong).
+- [x] **AC6** — While signing in, the button shows a progress indicator and is disabled.
 
 **Session**
-- [ ] **AC7** — Given I was signed in, when I restart the app, then I open on `/subjects` without seeing `/login`.
-- [ ] **AC8** — Given I'm signed out, when I open any protected route, then I'm redirected to `/login`.
+- [x] **AC7** — Given I was signed in, when I restart the app, then I open on `/subjects` without seeing `/login`.
+- [x] **AC8** — Given I'm signed out, when I open any protected route, then I'm redirected to `/login`.
 
 **Forgot password (`/forgot-password`)** — Should
-- [ ] **AC9** — Given an email, when I tap *Send link*, then I see "If an account exists, a reset email was sent" (same message whether or not it exists).
+- [x] **AC9** — Given an email, when I tap *Send link*, then I see "If an account exists, a reset email was sent" (same message whether or not it exists).
 
 **Profile (`/profile`)** — Should
-- [ ] **AC10** — I see my display name and email (email is read-only).
-- [ ] **AC11** — When I save a new display name (2–40 chars), it updates in Firestore and on screen.
-- [ ] **AC12** — When I tap *Sign out*, I land on `/login` and the back button doesn't return to protected screens.
+- [x] **AC10** — I see my display name and email (email is read-only).
+- [x] **AC11** — When I save a new display name (2–40 chars), it updates in Firestore and on screen.
+- [x] **AC12** — When I tap *Sign out*, I land on `/login` and the back button doesn't return to protected screens.
 
 ## 4. UI
 
