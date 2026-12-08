@@ -9,8 +9,8 @@ import '../cubit/auth_form_status.dart';
 import '../cubit/auth_state.dart';
 import '../cubit/profile_cubit.dart';
 import '../cubit/profile_state.dart';
-import '../widgets/loading_button.dart';
-import '../widgets/show_message.dart';
+import '../../../../core/widgets/loading_button.dart';
+import '../../../../core/widgets/show_message.dart';
 
 /// `/profile` (AC10–AC12). Sign-out goes through [AuthCubit]; the router
 /// then replaces the whole stack with `/login`.

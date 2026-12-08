@@ -9,9 +9,9 @@ import '../cubit/auth_form_status.dart';
 import '../cubit/login_cubit.dart';
 import '../cubit/login_state.dart';
 import '../widgets/auth_scaffold.dart';
-import '../widgets/loading_button.dart';
+import '../../../../core/widgets/loading_button.dart';
 import '../widgets/password_field.dart';
-import '../widgets/show_message.dart';
+import '../../../../core/widgets/show_message.dart';
 
 /// `/login`. On success the router redirect opens `/subjects` (AC4).
 class LoginPage extends StatelessWidget {

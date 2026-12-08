@@ -22,6 +22,11 @@ Full explanation: `docs/architecture.md`. This rule is the checklist.
 | data | domain, Firebase SDKs, `core/error` | `presentation/`, `flutter/material.dart` |
 | presentation | domain, `flutter_bloc`, `go_router`, Flutter | `data/`, Firebase SDKs |
 
+## UI imports
+
+- UI and theme code (`presentation/`, `core/theme/`, `core/widgets/`, `core/router/`, `app.dart`) imports `package:material_ui/material_ui.dart` for Material widgets, **never** `package:flutter/material.dart`.
+- Colors and text styles come from `Theme.of(context)` (seeded in `core/theme/app_theme.dart`); no hardcoded hex values in widgets. Subject colors come from the domain `subject_palette.dart`.
+
 ## Domain
 
 - Entities extend `Equatable`, have `final` fields and a `const` constructor.

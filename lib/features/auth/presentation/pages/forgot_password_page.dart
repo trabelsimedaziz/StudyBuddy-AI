@@ -7,8 +7,8 @@ import '../cubit/auth_form_status.dart';
 import '../cubit/forgot_password_cubit.dart';
 import '../cubit/forgot_password_state.dart';
 import '../widgets/auth_scaffold.dart';
-import '../widgets/loading_button.dart';
-import '../widgets/show_message.dart';
+import '../../../../core/widgets/loading_button.dart';
+import '../../../../core/widgets/show_message.dart';
 
 /// `/forgot-password` (AC9).
 class ForgotPasswordPage extends StatelessWidget {

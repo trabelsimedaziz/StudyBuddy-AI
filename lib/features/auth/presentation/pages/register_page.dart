@@ -10,9 +10,9 @@ import '../cubit/auth_form_status.dart';
 import '../cubit/register_cubit.dart';
 import '../cubit/register_state.dart';
 import '../widgets/auth_scaffold.dart';
-import '../widgets/loading_button.dart';
+import '../../../../core/widgets/loading_button.dart';
 import '../widgets/password_field.dart';
-import '../widgets/show_message.dart';
+import '../../../../core/widgets/show_message.dart';
 
 /// `/register`. The page navigates on success itself: the router leaves a
 /// signed-in user here until the profile write is done, so a failed write

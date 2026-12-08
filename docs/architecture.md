@@ -21,9 +21,10 @@ lib/
 ├── core/
 │   ├── ai/ai_config.dart          # Gemini model name (one constant) + limits
 │   ├── di/injection.dart          # get_it registrations
-│   ├── error/failure.dart         # sealed Failure classes
-│   ├── router/app_router.dart     # go_router + auth redirect
-│   └── theme/app_theme.dart
+│   ├── error/                     # failure.dart (sealed Failure classes) · firestore_error_mapper.dart · fire_and_forget.dart
+│   ├── router/                    # app_router.dart (go_router + auth redirect) · app_routes.dart (paths)
+│   ├── theme/app_theme.dart
+│   └── widgets/                   # UI shared by several features: show_message, confirm_dialog, loading_button, empty_state, error_retry
 └── features/
     ├── auth/
     │   ├── domain/
@@ -173,6 +174,8 @@ service cloud.firestore {
 ```
 
 Deleting a subject deletes its notes first (batched in the repository: the client SDK doesn't cascade).
+
+Writes (`set`, `update`, `delete`, batch `commit`) are **started, not awaited**, through `fireAndForget` (`core/error/fire_and_forget.dart`). Offline, a write's Future only completes when the device reconnects, so awaiting it would hang the UI; Firestore applies it to the local cache at once and queues it (F2 spec § 7). Errors thrown while starting a write (signed out, invalid data) still reach the Cubit as a `Failure`. Reads (`get`) are awaited: offline they answer from the cache.
 
 ## 9. Packages
 
