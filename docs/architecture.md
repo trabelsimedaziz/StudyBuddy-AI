@@ -21,9 +21,10 @@ lib/
 ├── core/
 │   ├── ai/ai_config.dart          # Gemini model name (one constant) + limits
 │   ├── di/injection.dart          # get_it registrations
-│   ├── error/failure.dart         # sealed Failure classes
-│   ├── router/app_router.dart     # go_router + auth redirect
-│   └── theme/app_theme.dart
+│   ├── error/                     # failure.dart (sealed Failure classes) · firestore_error_mapper.dart · fire_and_forget.dart
+│   ├── router/                    # app_router.dart (go_router + auth redirect) · app_routes.dart (paths)
+│   ├── theme/app_theme.dart
+│   └── widgets/                   # UI shared by several features: show_message, confirm_dialog, loading_button, empty_state, error_retry
 └── features/
     ├── auth/
     │   ├── domain/
@@ -128,8 +129,13 @@ Future<void> initDependencies() async {
 ## 7. Routing (go_router)
 
 - Routes are listed in `docs/product/features.md` (§ Screen map).
-- `redirect` reads the auth state: signed out → `/login`; signed in on `/login` or `/register` → `/subjects`.
-- `refreshListenable` is driven by the auth repository's auth-state stream.
+- `redirect` is the pure function `authRedirect(status, location)` in `core/router/app_router.dart`. It reads `AuthCubit`'s status:
+  - **unknown** (startup, before the first auth event) → `/splash`, so a signed-in user never sees `/login` on restart (F1 AC7).
+  - **signed out** → `/login` from any route except `/login`, `/register`, `/forgot-password`.
+  - **signed in** on `/splash`, `/login` or `/forgot-password` → `/subjects`.
+  - **signed in on `/register` stays put**: the account exists before its profile is written, so the page must stay to show a failed write. It navigates to `/subjects` itself on success.
+- `refreshListenable` is driven by `AuthCubit`'s stream, which follows the auth repository's auth-state stream.
+- `AuthCubit` is an app-wide singleton provided above `MaterialApp.router`. The auth-state stream does not re-emit on a display-name change, so Register and Profile pass the updated user to `AuthCubit.userUpdated`.
 
 ## 8. Data model (Firestore)
 
@@ -138,6 +144,7 @@ users/{uid}
   displayName: string
   email: string
   createdAt: timestamp
+  updatedAt: timestamp    (set on register and on display-name change)
 
 users/{uid}/subjects/{subjectId}
   name: string            (1–40 chars)
@@ -167,6 +174,8 @@ service cloud.firestore {
 ```
 
 Deleting a subject deletes its notes first (batched in the repository: the client SDK doesn't cascade).
+
+Writes (`set`, `update`, `delete`, batch `commit`) are **started, not awaited**, through `fireAndForget` (`core/error/fire_and_forget.dart`). Offline, a write's Future only completes when the device reconnects, so awaiting it would hang the UI; Firestore applies it to the local cache at once and queues it (F2 spec § 7). Errors thrown while starting a write (signed out, invalid data) still reach the Cubit as a `Failure`. Reads (`get`) are awaited: offline they answer from the cache.
 
 ## 9. Packages
 

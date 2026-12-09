@@ -50,3 +50,6 @@ app.*.map.json
 .env.*
 mcp_config.json
 **/mcp_config.json
+
+# Firebase client config (generate locally with `flutterfire configure`)
+lib/firebase_options.dart
