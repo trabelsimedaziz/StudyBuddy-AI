@@ -228,6 +228,47 @@ void main() {
     });
   });
 
+  group('updateSummary', () {
+    test(
+      'starts an update of summary and summaryUpdatedAt only (F3 AC3)',
+      () async {
+        when(() => noteDoc.update(any())).thenAnswer((_) => neverCompletes());
+
+        await repository.updateSummary(
+          subjectId: 's1',
+          noteId: 'n1',
+          summary: 'A\nB\nC',
+        );
+
+        verify(
+          () => noteDoc.update({
+            'summary': 'A\nB\nC',
+            'summaryUpdatedAt': FieldValue.serverTimestamp(),
+          }),
+        ).called(1);
+      },
+    );
+
+    test('reports an error thrown while starting the write', () {
+      when(() => noteDoc.update(any()))
+          .thenThrow(firestoreError('permission-denied'));
+
+      expect(
+        repository.updateSummary(subjectId: 's1', noteId: 'n1', summary: 'A'),
+        throwsA(isA<AuthFailure>()),
+      );
+    });
+
+    test('throws AuthFailure when signed out', () {
+      signOut();
+
+      expect(
+        repository.updateSummary(subjectId: 's1', noteId: 'n1', summary: 'A'),
+        throwsA(isA<AuthFailure>()),
+      );
+    });
+  });
+
   group('deleteNote', () {
     test('starts the delete and returns without waiting', () async {
       when(() => noteDoc.delete()).thenAnswer((_) => neverCompletes());

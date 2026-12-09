@@ -5,6 +5,7 @@ import 'package:studybuddy/features/notes/domain/entities/note.dart';
 
 void main() {
   final updated = DateTime.utc(2026, 12, 2, 10);
+  final summarized = DateTime.utc(2026, 12, 2, 9);
 
   test('fromMap reads every field; ids come from the path', () {
     final model = NoteModel.fromMap(
@@ -14,6 +15,7 @@ void main() {
         'title': 'TCP',
         'content': 'Handshake',
         'summary': 'Short',
+        'summaryUpdatedAt': Timestamp.fromDate(summarized),
         'createdAt': Timestamp.fromDate(updated),
         'updatedAt': Timestamp.fromDate(updated),
       },
@@ -27,6 +29,7 @@ void main() {
         title: 'TCP',
         content: 'Handshake',
         summary: 'Short',
+        summaryUpdatedAt: summarized.toLocal(),
         updatedAt: updated.toLocal(),
       ),
     );
@@ -38,6 +41,7 @@ void main() {
     expect(model.title, '');
     expect(model.content, '');
     expect(model.summary, isNull);
+    expect(model.summaryUpdatedAt, isNull);
     expect(model.updatedAt, isNull);
   });
 
@@ -62,6 +66,14 @@ void main() {
       'title': 'UDP',
       'content': 'Datagrams',
       'updatedAt': FieldValue.serverTimestamp(),
+    });
+  });
+
+  test('summaryMap sets the summary and a server summaryUpdatedAt, but not '
+      'updatedAt (F3 AC3, AC5)', () {
+    expect(NoteModel.summaryMap('A\nB\nC'), {
+      'summary': 'A\nB\nC',
+      'summaryUpdatedAt': FieldValue.serverTimestamp(),
     });
   });
 }

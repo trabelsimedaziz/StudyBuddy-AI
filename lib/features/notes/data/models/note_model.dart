@@ -11,6 +11,7 @@ class NoteModel {
     required this.title,
     required this.content,
     this.summary,
+    this.summaryUpdatedAt,
     this.updatedAt,
   });
 
@@ -25,6 +26,7 @@ class NoteModel {
       title: map[titleField] as String? ?? '',
       content: map[contentField] as String? ?? '',
       summary: map[summaryField] as String?,
+      summaryUpdatedAt: (map[summaryUpdatedAtField] as Timestamp?)?.toDate(),
       updatedAt: (map[updatedAtField] as Timestamp?)?.toDate(),
     );
   }
@@ -33,6 +35,7 @@ class NoteModel {
   static const String titleField = 'title';
   static const String contentField = 'content';
   static const String summaryField = 'summary';
+  static const String summaryUpdatedAtField = 'summaryUpdatedAt';
   static const String createdAtField = 'createdAt';
   static const String updatedAtField = 'updatedAt';
 
@@ -41,6 +44,7 @@ class NoteModel {
   final String title;
   final String content;
   final String? summary;
+  final DateTime? summaryUpdatedAt;
 
   /// Null while the server timestamp of a write is pending.
   final DateTime? updatedAt;
@@ -63,12 +67,20 @@ class NoteModel {
     updatedAtField: FieldValue.serverTimestamp(),
   };
 
+  /// Partial map for a new AI summary (F3 AC3). Leaves `updatedAt` alone, so
+  /// the note keeps its place in the list and AC5 can compare the two dates.
+  static Map<String, dynamic> summaryMap(String summary) => {
+    summaryField: summary,
+    summaryUpdatedAtField: FieldValue.serverTimestamp(),
+  };
+
   Note toEntity() => Note(
     id: id,
     subjectId: subjectId,
     title: title,
     content: content,
     summary: summary,
+    summaryUpdatedAt: summaryUpdatedAt,
     updatedAt: updatedAt,
   );
 }

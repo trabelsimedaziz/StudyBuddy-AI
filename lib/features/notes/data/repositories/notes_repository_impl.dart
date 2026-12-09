@@ -129,6 +129,16 @@ class NotesRepositoryImpl implements NotesRepository {
   }
 
   @override
+  Future<void> updateSummary({
+    required String subjectId,
+    required String noteId,
+    required String summary,
+  }) async {
+    final ref = _notes(_uid, subjectId).doc(noteId);
+    _start(() => ref.update(NoteModel.summaryMap(summary)));
+  }
+
+  @override
   Future<void> deleteNote({
     required String subjectId,
     required String noteId,

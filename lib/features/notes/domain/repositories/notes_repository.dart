@@ -22,5 +22,12 @@ abstract interface class NotesRepository {
     required String content,
   });
 
+  /// Saves an AI summary (F3) without changing `updatedAt`.
+  Future<void> updateSummary({
+    required String subjectId,
+    required String noteId,
+    required String summary,
+  });
+
   Future<void> deleteNote({required String subjectId, required String noteId});
 }
