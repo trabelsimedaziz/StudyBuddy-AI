@@ -22,6 +22,7 @@ class StudyBuddyApp extends StatelessWidget {
       value: authCubit,
       child: MaterialApp.router(
         title: 'StudyBuddy AI',
+        debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         routerConfig: router,
