@@ -20,7 +20,7 @@ Turn a passive note into active revision: a short summary to re-read, a quiz to 
 
 **Study hub (`/subjects/:subjectId/notes/:noteId/study`)**
 - [x] **AC1** — The hub shows the note title and 3 tabs: *Summary*, *Quiz*, *Flashcards*. Nothing is generated automatically: each tab has a *Generate* button.
-- [x] **AC2** — Given the note content is shorter than 200 characters, the *Generate* buttons are disabled with the hint "Write at least 200 characters to use AI tools".
+- [x] **AC2** — Given the note content is shorter than 200 characters (untrimmed `content.length`, counted like the note editor's counter, so spaces and line breaks count), the *Generate* buttons are disabled with the hint "Write at least 200 characters to use AI tools".
 
 **Summary (F3.1, F3.4)**
 - [x] **AC3** — When I tap *Generate summary*, I see a loading state, then a summary of 3–6 bullet points in the note's language, which is saved to `summary` and `summaryUpdatedAt`.
@@ -33,7 +33,7 @@ Turn a passive note into active revision: a short summary to re-read, a quiz to 
 - [x] **AC8** — At the end I see my score (x/5) and can *Retry same quiz* or *New quiz*.
 
 **Flashcards (F3.3)** — Should
-- [x] **AC9** — When I tap *Generate flashcards*, I get 8 cards (front: question or term, back: answer, ≤ 30 words).
+- [x] **AC9** — When I tap *Generate flashcards*, I get 8 cards (front: question or term, back: answer, ≤ 30 words). A back longer than 30 words is cut to its first 30 words followed by "…"; it does not fail the whole set with the AC11 error.
 - [x] **AC10** — Tapping a card flips it; swiping moves to the next; a counter shows `3 / 8`.
 
 **All tools**
@@ -72,7 +72,7 @@ final quizSchema = Schema.object(properties: {
 
 ## 6. Architecture slice
 
-- core: `lib/core/ai/ai_config.dart` → `static const model = '<check Firebase AI Logic models page>';`, `minNoteLength = 200`, `quizSize = 5`, `flashcardCount = 8`
+- core: `lib/core/ai/ai_config.dart` → `const String geminiModelName = 'gemini-4-hydrogen';` (taken from the Firebase AI Logic models page), `minNoteCharsForAi = 200`, `quizQuestionCount = 5`, `flashcardCount = 8`
 - domain: `QuizQuestion`, `Flashcard`; `StudyAiRepository` (`summarize(Note)`, `generateQuiz(Note)`, `generateFlashcards(Note)`); use cases `SummarizeNote` (also saves via a new `NotesRepository.updateSummary(noteId, subjectId, summary)` added by this spec), `GenerateQuiz`, `GenerateFlashcards`
 - data: `StudyAiRepositoryImpl` using `FirebaseAI.googleAI().generativeModel(...)`; prompt strings kept as `const` in the data layer
 - presentation: `SummaryCubit`, `QuizCubit` (holds current index, answers, score), `FlashcardsCubit`; `StudyHubPage` + 3 tab widgets

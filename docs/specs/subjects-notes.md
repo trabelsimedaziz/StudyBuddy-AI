@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ID | F2 |
-| Status | Approved |
+| Status | Done |
 | Depends on | F1 |
 
 ## 1. Goal

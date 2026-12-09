@@ -1,8 +1,8 @@
 /// Gemini model configuration. The model name lives ONLY here.
 ///
-/// TODO(developer): set the model name from the Firebase AI Logic "models"
-/// page before the AI feature is implemented. Do not copy it from memory
-/// or from a skill example.
+/// Taken from the Firebase AI Logic "models" page (not guessed, not copied
+/// from a skill example). Not yet teacher-confirmed or device-tested: see
+/// STUDYBUDDY_TOMORROW.md. Re-check that page before changing it.
 const String geminiModelName = 'gemini-4-hydrogen';
 
 /// Input and output limits for AI study tools (see docs/specs/ai-study-tools.md).
