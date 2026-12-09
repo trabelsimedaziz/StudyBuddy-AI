@@ -134,9 +134,19 @@ void main() {
   group('maps errors to AiFailure (AC11, spec § 7)', () {
     final cases = <String, (Object, String)>{
       'QuotaExceeded → busy': (QuotaExceeded('quota'), busy),
-      'ServerException (model unavailable) → busy': (
-        ServerException('model not found'),
+      'ServerException (e.g. model not found) → generic': (
+        ServerException('models/x is not found for API version v1beta'),
+        generic,
+      ),
+      '503 overloaded → busy': (
+        FirebaseAIException(
+          'Server Error [503]: {"error":{"status":"UNAVAILABLE"}}',
+        ),
         busy,
+      ),
+      '500 → generic': (
+        FirebaseAIException('Server Error [500]: internal'),
+        generic,
       ),
       'other FirebaseAIException → generic': (
         FirebaseAIException('app check'),

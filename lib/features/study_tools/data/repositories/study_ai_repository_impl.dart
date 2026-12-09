@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_ai/firebase_ai.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 
 import '../../../../core/ai/ai_config.dart';
 import '../../../notes/domain/entities/note.dart';
@@ -75,12 +76,18 @@ class StudyAiRepositoryImpl implements StudyAiRepository {
       text = await _generateJson(prompt, schema).timeout(_timeout);
     } on Object catch (error) {
       // Quota, model, network, App Check or SDK error: never crash (AC11).
+      _logAiError(error);
       throw mapStudyAiError(error);
     }
     return parse(text);
   }
 
   /// Notes are capped at this length already; this only guards the quota.
+  /// Debug builds only. Logs the SDK error, never the note (AGENTS.md § 6).
+  static void _logAiError(Object error) {
+    if (kDebugMode) debugPrint('StudyAi ${error.runtimeType}: $error');
+  }
+
   static String _content(Note note) => note.content.length > maxNoteCharsForAi
       ? note.content.substring(0, maxNoteCharsForAi)
       : note.content;
