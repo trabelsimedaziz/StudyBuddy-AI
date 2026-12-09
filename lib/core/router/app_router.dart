@@ -12,6 +12,7 @@ import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/notes/presentation/pages/note_editor_page.dart';
 import '../../features/notes/presentation/pages/subject_notes_page.dart';
+import '../../features/study_tools/presentation/pages/study_hub_page.dart';
 import '../../features/subjects/domain/entities/subject.dart';
 import '../../features/subjects/presentation/pages/subjects_page.dart';
 import 'app_routes.dart';
@@ -97,7 +98,10 @@ GoRouter buildAppRouter(AuthCubit authCubit) => GoRouter(
               routes: [
                 GoRoute(
                   path: AppRoutes.studyPattern,
-                  builder: (context, state) => const _StudyPlaceholderPage(),
+                  builder: (context, state) => StudyHubPage(
+                    subjectId: state.pathParameters[AppRoutes.subjectIdParam]!,
+                    noteId: state.pathParameters[AppRoutes.noteIdParam]!,
+                  ),
                 ),
               ],
             ),
@@ -124,18 +128,5 @@ class _StreamListenable extends ChangeNotifier {
   void dispose() {
     _subscription.cancel();
     super.dispose();
-  }
-}
-
-/// TODO(F3): replace with the study hub (docs/specs/ai-study-tools.md).
-class _StudyPlaceholderPage extends StatelessWidget {
-  const _StudyPlaceholderPage();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Study')),
-      body: const Center(child: Text('Study tools arrive with F3')),
-    );
   }
 }

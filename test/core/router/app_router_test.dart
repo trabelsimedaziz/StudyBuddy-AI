@@ -28,10 +28,14 @@ import 'package:studybuddy/features/notes/presentation/pages/subject_notes_page.
 import 'package:studybuddy/features/subjects/domain/entities/subject.dart';
 import 'package:studybuddy/features/subjects/presentation/cubit/subjects_cubit.dart';
 import 'package:studybuddy/features/subjects/presentation/cubit/subjects_state.dart';
+import 'package:studybuddy/features/study_tools/presentation/cubit/study_hub_cubit.dart';
+import 'package:studybuddy/features/study_tools/presentation/cubit/study_hub_state.dart';
+import 'package:studybuddy/features/study_tools/presentation/pages/study_hub_page.dart';
 import 'package:studybuddy/features/subjects/presentation/pages/subjects_page.dart';
 
 import '../../features/auth/presentation/auth_test_helpers.dart';
 import '../../helpers/f2_mocks.dart';
+import '../../helpers/f3_mocks.dart';
 
 void main() {
   group('authRedirect', () {
@@ -87,6 +91,7 @@ void main() {
     late GoRouter router;
     late MockNotesCubit notesCubit;
     late MockNoteEditorCubit editorCubit;
+    late MockStudyHubCubit studyHubCubit;
 
     setUp(() {
       authCubit = MockAuthCubit();
@@ -105,6 +110,14 @@ void main() {
           .thenReturn(const NotesState(status: NotesStatus.success));
       when(() => notesCubit.load(any(), subjectName: any(named: 'subjectName')))
           .thenAnswer((_) async {});
+      studyHubCubit = MockStudyHubCubit();
+      when(() => studyHubCubit.state).thenReturn(const StudyHubState());
+      when(
+        () => studyHubCubit.open(
+          subjectId: any(named: 'subjectId'),
+          noteId: any(named: 'noteId'),
+        ),
+      ).thenAnswer((_) async {});
       editorCubit = MockNoteEditorCubit();
       when(() => editorCubit.state).thenReturn(const NoteEditorState());
       when(
@@ -118,7 +131,8 @@ void main() {
         ..registerFactory<ProfileCubit>(() => profileCubit)
         ..registerFactory<SubjectsCubit>(() => subjectsCubit)
         ..registerFactory<NotesCubit>(() => notesCubit)
-        ..registerFactory<NoteEditorCubit>(() => editorCubit);
+        ..registerFactory<NoteEditorCubit>(() => editorCubit)
+        ..registerFactory<StudyHubCubit>(() => studyHubCubit);
     });
 
     tearDown(() async {
@@ -216,8 +230,8 @@ void main() {
       expect(page.noteId, isNull);
     });
 
-    testWidgets('notes/:noteId opens that note, and study opens the F3 '
-        'placeholder', (tester) async {
+    testWidgets('notes/:noteId opens that note, and study opens the study '
+        'hub for it (F3)', (tester) async {
       await pumpApp(tester, signedIn);
 
       unawaited(router.push(AppRoutes.note('s1', 'n1')));
@@ -228,8 +242,12 @@ void main() {
       );
 
       unawaited(router.push(AppRoutes.study('s1', 'n1')));
-      await tester.pumpAndSettle();
-      expect(find.text('Study tools arrive with F3'), findsOneWidget);
+      // The hub shows a spinner while the note loads.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final hub = tester.widget<StudyHubPage>(find.byType(StudyHubPage));
+      expect((hub.subjectId, hub.noteId), ('s1', 'n1'));
+      verify(() => studyHubCubit.open(subjectId: 's1', noteId: 'n1')).called(1);
     });
   });
 }

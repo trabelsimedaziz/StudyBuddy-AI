@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 
@@ -24,6 +25,15 @@ import '../../features/notes/domain/usecases/update_note.dart';
 import '../../features/notes/domain/usecases/watch_notes.dart';
 import '../../features/notes/presentation/cubit/note_editor_cubit.dart';
 import '../../features/notes/presentation/cubit/notes_cubit.dart';
+import '../../features/study_tools/data/repositories/study_ai_repository_impl.dart';
+import '../../features/study_tools/domain/repositories/study_ai_repository.dart';
+import '../../features/study_tools/domain/usecases/generate_flashcards.dart';
+import '../../features/study_tools/domain/usecases/generate_quiz.dart';
+import '../../features/study_tools/domain/usecases/summarize_note.dart';
+import '../../features/study_tools/presentation/cubit/flashcards_cubit.dart';
+import '../../features/study_tools/presentation/cubit/quiz_cubit.dart';
+import '../../features/study_tools/presentation/cubit/study_hub_cubit.dart';
+import '../../features/study_tools/presentation/cubit/summary_cubit.dart';
 import '../../features/subjects/data/repositories/subjects_repository_impl.dart';
 import '../../features/subjects/domain/repositories/subjects_repository.dart';
 import '../../features/subjects/domain/usecases/count_subject_notes.dart';
@@ -32,6 +42,7 @@ import '../../features/subjects/domain/usecases/delete_subject.dart';
 import '../../features/subjects/domain/usecases/rename_subject.dart';
 import '../../features/subjects/domain/usecases/watch_subjects.dart';
 import '../../features/subjects/presentation/cubit/subjects_cubit.dart';
+import '../ai/ai_config.dart';
 
 /// Service locator.
 final GetIt sl = GetIt.instance;
@@ -44,6 +55,7 @@ Future<void> initDependencies() async {
   _registerAuth();
   _registerSubjects();
   _registerNotes();
+  _registerStudyTools();
 }
 
 void _registerAuth() {
@@ -108,4 +120,22 @@ void _registerNotes() {
         deleteNote: sl(),
       ),
     );
+}
+
+void _registerStudyTools() {
+  sl
+    // Gemini Developer API; App Check (activated in main.dart) is picked up
+    // by the SDK. Created on first use, so no AI call happens at startup.
+    ..registerLazySingleton<StudyAiRepository>(
+      () => StudyAiRepositoryImpl.fromModel(
+        FirebaseAI.googleAI().generativeModel(model: geminiModelName),
+      ),
+    )
+    ..registerLazySingleton(() => SummarizeNote(sl(), sl()))
+    ..registerLazySingleton(() => GenerateQuiz(sl()))
+    ..registerLazySingleton(() => GenerateFlashcards(sl()))
+    ..registerFactory(() => StudyHubCubit(getNote: sl()))
+    ..registerFactory(() => SummaryCubit(summarizeNote: sl()))
+    ..registerFactory(() => QuizCubit(generateQuiz: sl()))
+    ..registerFactory(() => FlashcardsCubit(generateFlashcards: sl()));
 }
