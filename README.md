@@ -40,7 +40,7 @@ docs/
 git clone <repo-url> && cd studybuddy
 flutter pub get
 flutterfire configure            # connects your own Firebase project
-# install the skills listed by your teacher (docs/ai/skills-catalog.md)
+# install the skills listed (docs/ai/skills-catalog.md)
 # configure MCP for your tool (docs/ai/mcp.md)
 flutter analyze && flutter test
 ```
